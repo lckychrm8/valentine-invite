@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine Invitation 💌</title>
+  <style>
+    @keyframes fadeZoom {
+      0% { opacity: 0; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .fade-zoom { animation: fadeZoom 0.5s ease forwards; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #ffd6e8, #ffeef6);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: pink;
+      width: 340px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p { color: #555; margin-bottom: 20px; }
+
+    .heart { font-size: 48px; animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .buttons { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .yes { background: #ff5c8a; color: white; }
+    .no { background: #eee; color: #555; position: relative; }
+    .hidden { display: none; }
+
+    .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .heart-confetti {
+      position: absolute;
+      top: -10px;
+      font-size: 18px;
+      animation: fall linear forwards;
+      opacity: 0.9;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(120vh) rotate(360deg); opacity: 0; }
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-6px); }
+      100% { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="confetti" id="confetti"></div>
+    <div id="question">
+      <div class="heart">❤️</div>
+      <h1>Hiiii, <span id="name">babyyyy</span>!</h1>
+      <p id="questionText">Will you be my Valentine? please?</p>
+      <div class="buttons">
+        <button class="yes" onclick="sayYes()">Yes 💗</button>
+        <button class="no" onclick="sayNo()">No 🙁</button>
+      </div>
+    </div>
+
+    <div id="result" class="hidden">
+      <h1>Yayyy!! >_<</h1>
+      <p>Wala ka naman talagang choice hehe, eto yung kinasakit ng ulo ko kanina eh😭 nag-bbug yung code🙁 but it’s okay, para sayo naman tsaka natapos na 😛 And all jokes aside, thank you for choosing to spend your February 14th with me when you had the choice to say no, I’m happy that we will be able to celebrate our first valentine’s day together :)) I love you so much 💗</p>
+      <p><strong></strong><br>You already know where we’re going, you can wear whatever you want as long as you’re comfortable, baby. Bagay naman lahat sayo ^^</p>
+    </div>
+  </div>
+
+  <script>
+    const MAX_NO = 5;
+
+    const noMessages = [
+      "Baka na-misclick mo lang baby 🙁",
+      "Naman ehh 🙁🙁🙁",
+      "Pleaseeee? 💔",
+      "Okay, ang sama mo talaga 🙁💔",
+      "Last chance baby, hehe 😼"
+    ];
+
+    function getNoCount() {
+      return Number(localStorage.getItem('noCount') || 0);
+    }
+
+    function setNoCount(value) {
+      localStorage.setItem('noCount', value);
+    }
+
+    function resetNoCount() {
+      localStorage.removeItem('noCount');
+    }
+
+    function sayYes() {
+      document.getElementById('question').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+      launchConfetti();
+      resetNoCount();
+    }
+
+    function sayNo() {
+      const yesBtn = document.querySelector('.yes');
+      const noBtn = document.querySelector('.no');
+      const card = document.querySelector('.card');
+      const text = document.getElementById('questionText');
+
+      let count = getNoCount() + 1;
+      setNoCount(count);
+
+      // update text
+      text.textContent = noMessages[Math.min(count - 1, noMessages.length - 1)];
+      text.classList.remove('fade-zoom');
+      void text.offsetWidth;
+      text.classList.add('fade-zoom');
+
+      // YES grows
+      yesBtn.style.transform = `scale(${1 + count * 0.15})`;
+
+      // NO shrinks & moves
+      noBtn.style.transform = `scale(${Math.max(0.6, 1 - count * 0.1)}) translate(${Math.random()*60-30}px, ${Math.random()*60-30}px)`;
+
+      // shake
+      card.style.animation = 'shake 0.4s';
+      setTimeout(() => (card.style.animation = ''), 400);
+
+      // sad hearts
+      launchSadHearts();
+
+      if (count >= MAX_NO) {
+        resetNoCount();
+        document.getElementById('question').innerHTML = `
+          <div class="heart"></div>
+          <h1>Kala mo ah 😛</h1>
+          <p>No choice kana baby :p</p>
+          <div class="buttons">
+            <button class="yes" onclick="sayYes()">Yes ☺️</button>
+          </div>
+        `;
+      }
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti');
+      for (let i = 0; i < 30; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-confetti';
+        heart.textContent = '💖';
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = 2 + Math.random() * 2 + 's';
+        heart.style.fontSize = 16 + Math.random() * 14 + 'px';
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      }
+    }
+
+    function launchSadHearts() {
+      const container = document.getElementById('confetti');
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-confetti';
+        heart.textContent = '💔';
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDuration = 1.5 + Math.random() * 1.5 + 's';
+        heart.style.fontSize = 14 + Math.random() * 10 + 'px';
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+      }
+    }
+
+    // personalize name via URL ?name=Alex
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('name');
+    if (name) document.getElementById('name').textContent = name;
+  </script>
+</body>
+</html>
